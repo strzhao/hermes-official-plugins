@@ -1080,6 +1080,15 @@ class WeixinAdapter(OwnAccessPolicyMixin, BasePlatformAdapter):
                 failed_downloads.extend(await self._collect_media(candidate, media_paths, media_types))
                 voice_flags.extend([candidate.get("type") == ITEM_VOICE] * (len(media_paths) - before))
         if not text and not media_paths and not failed_downloads:
+            if item_list:
+                dropped = ", ".join(sorted({str(i.get("type")) for i in item_list}))
+                logger.warning(
+                    "[%s] inbound message carried no content this adapter can handle "
+                    "(item types: %s); dropping without further processing. Forwarded/"
+                    "merged chat history or protocol items (e.g. iLink tool_call types "
+                    "11/12) are not supported yet.",
+                    self.name, dropped,
+                )
             return
         if failed_downloads:
             failed_note = "\n".join(f"[Attachment download failed: {label}]" for label in failed_downloads)
